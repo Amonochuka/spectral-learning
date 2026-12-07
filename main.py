@@ -3,6 +3,10 @@
 import numpy as np
 import matplotlib.pyplot as plt
 import seaborn as sns
+import os
+
+# Create tmp directory to save plots (works in headless environments)
+os.makedirs("./tmp", exist_ok=True)
 
 # Import project modules
 from utils.data_loader import load_and_preprocess_data
@@ -29,8 +33,7 @@ def main():
 
     print(f"   Shape: {X.shape} (samples x features)")
     print(f"   Features: {len(feature_names)}")
-    print(f"   Wine types: {{'red': {np.sum(wine_type == 'red')}, "
-          f"'white': {np.sum(wine_type == 'white')}}}")
+    print(f"   Wine types: red={np.sum(wine_type == 'red')}, white={np.sum(wine_type == 'white')}")
 
     # Step 2: PCA from scratch
     print("\n[2] Running PCA from scratch...")
@@ -63,20 +66,36 @@ def main():
 
     # Cumulative variance plot
     plot_cumulative_variance(pca, svd)
+    plt.savefig("./tmp/plot1_cumvar.png")
+    plt.close()
 
     # Learning curves: variance explained vs. number of components
     plot_learning_curves(pca, svd)
+    plt.savefig("./tmp/plot2_learning.png")
+    plt.close()
 
     # 2D projections colored by wine quality
     plot_2d_projection(X_pca, y_quality, "PCA Projection (colored by quality)")
+    plt.savefig("./tmp/plot3_pca_quality.png")
+    plt.close()
+
     plot_2d_projection(X_svd, y_quality, "SVD Projection (colored by quality)")
+    plt.savefig("./tmp/plot4_svd_quality.png")
+    plt.close()
 
     # 2D projections colored by wine type (red vs white)
     plot_2d_projection(X_pca, wine_type, "PCA Projection (colored by wine type)")
+    plt.savefig("./tmp/plot5_pca_type.png")
+    plt.close()
+
     plot_2d_projection(X_svd, wine_type, "SVD Projection (colored by wine type)")
+    plt.savefig("./tmp/plot6_svd_type.png")
+    plt.close()
 
     # t‑SE embedding of the original high‑dimensional data
     plot_tsne(X, y_quality, "t‑SE Projection (colored by quality)")
+    plt.savefig("./tmp/plot7_tsne.png")
+    plt.close()
 
     # Side-by-side PCA vs SVD (colored by wine type)
     # 1️⃣ Align SVD signs with PCA so both plots face the same direction
@@ -120,7 +139,8 @@ def main():
     axes[1].grid(True, alpha=0.3)
 
     plt.tight_layout()
-    plt.show()
+    plt.savefig("./tmp/sidebyside.png")
+    plt.close()
 
     print("\n" + "=" * 60)
     print("Workflow complete!")
