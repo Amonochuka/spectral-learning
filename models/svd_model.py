@@ -57,6 +57,8 @@ class SVDFromScratch:
         self.components_ = Vt[:k]  # First k rows of Vt
         self.explained_variance_ = full_explained_variance[:k]
         self.explained_variance_ratio_ = full_ratio[:k]
+        # Store full versions for learning‑curve plots
+        self.explained_variance_ratio_full_ = full_ratio
 
         return self
     

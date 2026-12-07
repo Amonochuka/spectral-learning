@@ -8,7 +8,12 @@ import seaborn as sns
 from utils.data_loader import load_and_preprocess_data
 from models.pca_model import PCAFromScratch
 from models.svd_model import SVDFromScratch
-from utils.visualization import plot_cumulative_variance, plot_2d_projection
+from utils.visualization import (
+    plot_cumulative_variance,
+    plot_learning_curves,
+    plot_2d_projection,
+    plot_tsne,
+)
 from utils.clustering import compute_clustering_metrics
 
 
@@ -59,6 +64,9 @@ def main():
     # Cumulative variance plot
     plot_cumulative_variance(pca, svd)
 
+    # Learning curves: variance explained vs. number of components
+    plot_learning_curves(pca, svd)
+
     # 2D projections colored by wine quality
     plot_2d_projection(X_pca, y_quality, "PCA Projection (colored by quality)")
     plot_2d_projection(X_svd, y_quality, "SVD Projection (colored by quality)")
@@ -66,6 +74,9 @@ def main():
     # 2D projections colored by wine type (red vs white)
     plot_2d_projection(X_pca, wine_type, "PCA Projection (colored by wine type)")
     plot_2d_projection(X_svd, wine_type, "SVD Projection (colored by wine type)")
+
+    # t‑SE embedding of the original high‑dimensional data
+    plot_tsne(X, y_quality, "t‑SE Projection (colored by quality)")
 
     # Side-by-side PCA vs SVD (colored by wine type)
     fig, axes = plt.subplots(1, 2, figsize=(12, 5))

@@ -1,6 +1,7 @@
 """Load and preprocess the wine quality dataset."""
 
 
+import os
 import pandas as pd
 import numpy as np
 
@@ -38,17 +39,45 @@ def load_and_preprocess_data(csv_path="data/wine_quality.csv"):
         Wine type labels ("red" / "white").
     feature_names : list of str
         Names of the feature columns.
+
+    Raises
+    ------
+    FileNotFoundError
+        If the specified CSV file does not exist.
+    ValueError
+        If the CSV file is missing required columns or contains no valid data.
     """
+    # Check that the file exists
+    if not os.path.exists(csv_path):
+        raise FileNotFoundError(
+            f"Dataset file not found at: {csv_path}. "
+            "Please ensure data/wine_quality.csv is present "
+            "or provide the correct path."
+        )
+
     # Load the combined dataset (semicolon-delimited)
-    df = pd.read_csv(csv_path, sep=";")
+    try:
+        df = pd.read_csv(csv_path, sep=";")
+    except Exception as e:
+        raise ValueError(f"Failed to read CSV file: {e}")
 
     # Remove any rows with missing values
     df = df.dropna()
 
+    # Check that we have data remaining
+    if df.empty:
+        raise ValueError(
+            "No valid data remaining after removing missing values. "
+            "The CSV file may contain only missing values."
+        )
+
     # Validate required columns are present
     missing = [c for c in FEATURE_COLUMNS + ["quality", "wine_type"] if c not in df.columns]
     if missing:
-        raise ValueError(f"Dataset is missing required columns: {missing}")
+        raise ValueError(
+            f"Dataset is missing required columns: {missing}. "
+            f"Expected columns: {FEATURE_COLUMNS + ['quality', 'wine_type']}"
+        )
 
     # Features = the 11 measurements; labels = quality and wine_type
     X = df[FEATURE_COLUMNS].values.astype(float)

@@ -59,13 +59,30 @@ class PCAFromScratch:
         else:
             self.components_ = sorted_eigenvectors
 
+        # Sort eigenvalues in descending order and get the indices
+        sorted_indices = np.argsort(eigenvalues)[::-1]
+
+        # Sort eigenvectors based on sorted eigenvalues
+        sorted_eigenvectors = eigenvectors[:, sorted_indices]
+        sorted_eigenvalues = eigenvalues[sorted_indices]
+
+        # Select the top k eigenvectors
+        if self.n_components is not None:
+            self.components_ = sorted_eigenvectors[:, :self.n_components]
+        else:
+            self.components_ = sorted_eigenvectors
+
         # Explained variance = kept eigenvalues (one per selected component)
         self.explained_variance_ = sorted_eigenvalues[:self.components_.shape[1]]
         
-        # Calculate explained variance ratio
+        # Explained variance ratio = kept eigenvalues / total eigenvalues
         total_variance = np.sum(sorted_eigenvalues)
         self.explained_variance_ratio_ = self.explained_variance_ / total_variance
         
+        # Store full ratio for learning‑curve plots (keep all if n_components is None)
+        n_total = len(sorted_eigenvalues)
+        self.explained_variance_ratio_full_ = sorted_eigenvalues / total_variance
+
         return self
     
     def transform(self, X):
