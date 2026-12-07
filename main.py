@@ -79,18 +79,45 @@ def main():
     plot_tsne(X, y_quality, "t‑SE Projection (colored by quality)")
 
     # Side-by-side PCA vs SVD (colored by wine type)
-    fig, axes = plt.subplots(1, 2, figsize=(12, 5))
-    sns.scatterplot(x=X_pca[:, 0], y=X_pca[:, 1], hue=wine_type, ax=axes[0],
-                    palette="Set1", alpha=0.6, s=30)
-    axes[0].set_title("PCA Projection")
-    axes[0].set_xlabel("PC 1")
-    axes[0].set_ylabel("PC 2")
+    # 1️⃣ Align SVD signs with PCA so both plots face the same direction
+    for i in range(2):
+        if np.dot(X_pca[:, i], X_svd[:, i]) < 0:
+            X_svd[:, i] *= -1
 
-    sns.scatterplot(x=X_svd[:, 0], y=X_svd[:, 1], hue=wine_type, ax=axes[1],
-                    palette="Set1", alpha=0.6, s=30)
-    axes[1].set_title("SVD Projection")
-    axes[1].set_xlabel("SV 1")
-    axes[1].set_ylabel("SV 2")
+    # 2️⃣ Create a 1-row, 2-column figure
+    fig, axes = plt.subplots(1, 2, figsize=(14, 6))
+
+    # --- Left: PCA ---
+    mask_red = (wine_type == 'red')
+    mask_white = (wine_type == 'white')
+    axes[0].scatter(
+        X_pca[mask_red, 0], X_pca[mask_red, 1],
+        label='red', c='#4c72b0', edgecolors='w', alpha=0.85
+    )
+    axes[0].scatter(
+        X_pca[mask_white, 0], X_pca[mask_white, 1],
+        label='white', c='#55a868', edgecolors='w', alpha=0.85
+    )
+    axes[0].set_title("PCA Projection (colored by wine type)")
+    axes[0].set_xlabel("Component 1")
+    axes[0].set_ylabel("Component 2")
+    axes[0].legend()
+    axes[0].grid(True, alpha=0.3)
+
+    # --- Right: SVD ---
+    axes[1].scatter(
+        X_svd[mask_red, 0], X_svd[mask_red, 1],
+        label='red', c='#4c72b0', edgecolors='w', alpha=0.85
+    )
+    axes[1].scatter(
+        X_svd[mask_white, 0], X_svd[mask_white, 1],
+        label='white', c='#55a868', edgecolors='w', alpha=0.85
+    )
+    axes[1].set_title("SVD Projection (colored by wine type)")
+    axes[1].set_xlabel("Component 1")
+    axes[1].set_ylabel("Component 2")
+    axes[1].legend()
+    axes[1].grid(True, alpha=0.3)
 
     plt.tight_layout()
     plt.show()
