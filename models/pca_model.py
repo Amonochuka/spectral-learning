@@ -39,24 +39,28 @@ class PCAFromScratch:
         # Covariance = (1/(n-1)) * X_centered^T @ X_centered
         cov_matrix = np.cov(X_centered, rowvar=False)
         
-        # Compute eigenvalues and eigenvectors using numpy.linalg.eig
+        # Compute eigenvalues and eigenvectors using numpy.linalg.eig.
+        # eig can return tiny imaginary parts for a symmetric covariance
+        # matrix, so keep only the real components.
         eigenvalues, eigenvectors = np.linalg.eig(cov_matrix)
-        
+        eigenvalues = np.real(eigenvalues)
+        eigenvectors = np.real(eigenvectors)
+
         # Sort eigenvalues in descending order and get the indices
         sorted_indices = np.argsort(eigenvalues)[::-1]
-        
+
         # Sort eigenvectors based on sorted eigenvalues
         sorted_eigenvectors = eigenvectors[:, sorted_indices]
         sorted_eigenvalues = eigenvalues[sorted_indices]
-        
+
         # Select the top k eigenvectors
         if self.n_components is not None:
             self.components_ = sorted_eigenvectors[:, :self.n_components]
         else:
             self.components_ = sorted_eigenvectors
-        
-        # Calculate explained variance (eigenvalues)
-        self.explained_variance_ = sorted_eigenvalues[:self.components_.shape[1] if self.n_components else self.components_.shape[1]]
+
+        # Explained variance = kept eigenvalues (one per selected component)
+        self.explained_variance_ = sorted_eigenvalues[:self.components_.shape[1]]
         
         # Calculate explained variance ratio
         total_variance = np.sum(sorted_eigenvalues)

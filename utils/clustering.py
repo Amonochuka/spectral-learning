@@ -25,25 +25,17 @@ def compute_clustering_metrics(X_pca, X_svd, y, n_clusters=3):
     dict
         Dictionary with silhouette scores for PCA and SVD.
     """
-    # PCA clustering metrics
-    if X_pca.shape[1] >= n_clusters:
-        kmeans_pca = KMeans(n_clusters=n_clusters, random_state=42, n_init=10)
-        labels_pca = kmeans_pca.fit_predict(X_pca)
-        pca_silhouette = silhouette_score(X_pca, labels_pca)
-    else:
-        pca_silhouette = 0.0
-    
-    # SVD clustering metrics
-    if X_svd.shape[1] >= n_clusters:
-        kmeans_svd = KMeans(n_clusters=n_clusters, random_state=42, n_init=10)
-        labels_svd = kmeans_svd.fit_predict(X_svd)
-        svd_silhouette = silhouette_score(X_svd, labels_svd)
-    else:
-        svd_silhouette = 0.0
-    
-    return {
-        "pca_silhouette": pca_silhouette,
-        "svd_silhouette": svd_silhouette,
-        "pca_inertia": kmeans_pca.inertia_ if X_pca.shape[1] >= n_clusters else 0,
-        "svd_inertia": kmeans_svd.inertia_ if X_svd.shape[1] >= n_clusters else 0,
-    }
+    # A valid clustering needs at least 2 clusters and no more clusters
+    # than samples. This does NOT depend on the number of dimensions.
+    result = {}
+    for name, X_reduced in (("pca", X_pca), ("svd", X_svd)):
+        if n_clusters >= 2 and n_clusters < X_reduced.shape[0]:
+            kmeans = KMeans(n_clusters=n_clusters, random_state=42, n_init=10)
+            labels = kmeans.fit_predict(X_reduced)
+            result[f"{name}_silhouette"] = silhouette_score(X_reduced, labels)
+            result[f"{name}_inertia"] = kmeans.inertia_
+        else:
+            result[f"{name}_silhouette"] = 0.0
+            result[f"{name}_inertia"] = 0.0
+
+    return result

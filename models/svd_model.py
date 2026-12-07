@@ -39,25 +39,25 @@ class SVDFromScratch:
         # We need Vt (right singular vectors transpose) and singular values (s)
         
         U, s, Vt = np.linalg.svd(X, full_matrices=False)
-        
-        self.singular_values_ = s
-        
-        # Select top k singular values and corresponding vectors
-        if self.n_components is not None:
-            self.singular_values_ = s[:self.n_components]
-            self.components_ = Vt[:self.n_components]  # First k rows of Vt
-        else:
-            self.components_ = Vt  # All rows of Vt
-        
-        # Calculate explained variance from singular values
-        # variance = singular_value^2 / (n - 1)
+
         n_samples = X.shape[0]
-        self.explained_variance_ = (self.singular_values_ ** 2) / (n_samples - 1)
-        
-        # Calculate explained variance ratio
-        total_variance = np.sum(self.explained_variance_)
-        self.explained_variance_ratio_ = self.explained_variance_ / total_variance
-        
+
+        # Explained variance along each singular vector, computed from ALL
+        # singular values: variance_i = s_i^2 / (n - 1)
+        full_explained_variance = (s ** 2) / (n_samples - 1)
+
+        # Total variance across all components, so the ratio is measured
+        # against the whole dataset, not just the kept components.
+        total_variance = np.sum(full_explained_variance)
+        full_ratio = full_explained_variance / total_variance
+
+        # Keep the top k components (all of them if n_components is None)
+        k = s.shape[0] if self.n_components is None else self.n_components
+        self.singular_values_ = s[:k]
+        self.components_ = Vt[:k]  # First k rows of Vt
+        self.explained_variance_ = full_explained_variance[:k]
+        self.explained_variance_ratio_ = full_ratio[:k]
+
         return self
     
     def transform(self, X):
